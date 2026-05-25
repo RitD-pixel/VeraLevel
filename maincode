@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>VeraLevel</title>
+
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="TamilWave">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta charset="UTF-8">
+
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Stack+Sans+Notch:wght@200..700&display=swap" rel="stylesheet">
+<link rel="icon" href="./favicon.ico">
+<link rel="icon" href="./android-chrome-512x512.png">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<style>
+
+/* ================= BASE ================= */
+
+body{
+  font-family:"Stack Sans Notch", Arial, sans-serif !important;
+}
+
+/* keep mono ONLY for UI elements */
+button,
+#searchInput,
+.tag,
+#now,
+#pinInput{
+  font-family: "Inter", sans-serif !important;
+}
+
+html{
+  scroll-behavior:smooth;
+}
+
+body{
+  margin:0;
+  background:#0f0f0f;
+  color:white;
+  font-family:Arial, sans-serif;
+}
+
+/* DO NOT TOUCH THESE (as requested) */
+h1{
+  text-align:center;
+  margin:15px 0;
+  font-size:28px;
+  background:linear-gradient(90deg, red, orange);
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+}
+
+#p{
+  text-align:center;
+  font-size:13px;
+  color:#aaa;
+}
+
+/* ================= CONTROLS ================= */
+
+.controls{
+  position:sticky;
+  top:0;
+  z-index:100;
+
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:10px;
+
+  padding:12px;
+
+  background:rgba(15,15,15,.8);
+  backdrop-filter:blur(18px);
+
+  border-bottom:1px solid rgba(255,255,255,.08);
+}
+
+.button-row{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+}
+
+/* ================= BUTTONS ================= */
+
+button{
+  background:rgba(255,255,255,.06);
+  color:white;
+
+  border:1px solid rgba(255,255,255,.08);
+
+  padding:8px 12px;
+  border-radius:10px;
+
+  cursor:pointer;
+
+  font-family:"JetBrains Mono", monospace;
+
+  transition:.2s ease;
+}
+
+button:hover{
+  transform:translateY(-3px);
+  background:rgba(255,255,255,.12);
+}
+
+/* ================= SEARCH ================= */
+
+#search{
+  width:100%;
+  max-width:420px;
+
+  padding:10px;
+
+  border-radius:10px;
+
+  border:1px solid rgba(255,255,255,.08);
+
+  background:rgba(255,255,255,.05);
+  color:white;
+
+  text-align:center;
+
+  outline:none;
+}
+
+/* ================= GRID ================= */
+
+#podcasts{
+  max-width:1200px;
+  margin:auto;
+
+  padding:20px 20px 140px;
+
+  display:grid;
+
+  grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+  gap:16px;
+}
+
+/* ================= CARD ================= */
+
+.card{
+  background:rgba(25,25,25,.85);
+
+  border:1px solid rgba(255,255,255,.06);
+
+  border-radius:14px;
+
+  padding:12px;
+
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+
+  position:relative;
+
+  transition:.25s ease;
+}
+
+.card:hover{
+  transform:translateY(-6px);
+}
+
+/* IMAGE */
+.img-wrap{
+  width:100%;
+  aspect-ratio:16/9;
+
+  border-radius:10px;
+  overflow:hidden;
+  background:#222;
+}
+
+.img-wrap img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
+
+/* TEXT */
+h2{
+  margin:0;
+  font-size:15px;
+}
+
+.tag{
+  font-size:12px;
+  color:#aaa;
+  font-family:"JetBrains Mono";
+}
+
+/* LIVE */
+.live{
+  position:absolute;
+  top:10px;
+  right:10px;
+
+  background:red;
+  color:white;
+
+  font-size:10px;
+  padding:3px 6px;
+  border-radius:6px;
+
+  animation:pulse 1s infinite;
+}
+
+@keyframes pulse{
+  0%{opacity:1}
+  50%{opacity:.4}
+  100%{opacity:1}
+}
+
+/* ================= PLAYER ================= */
+
+.bottom-bar{
+  position:fixed;
+  bottom:0;
+  left:0;
+  right:0;
+
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+
+  padding:12px;
+
+  background:rgba(15,15,15,.9);
+  backdrop-filter:blur(18px);
+
+  border-top:1px solid rgba(255,255,255,.08);
+  z-index:999;
+}
+
+#now{
+  font-size:13px;
+  flex:1;
+}
+
+/* ================= PREMIUM GLASS ================= */
+
+body.premium{
+  background:#0b0b0f;
+}
+
+/* subtle glass ONLY (not full chaos blur) */
+body.premium .card,
+body.premium .controls,
+body.premium .bottom-bar{
+  background:rgba(20,20,25,0.75);
+  backdrop-filter:blur(10px);
+  -webkit-backdrop-filter:blur(10px);
+
+  border:1px solid rgba(255,255,255,0.08);
+}
+
+/* improve text contrast in premium */
+body.premium h2,
+body.premium .tag,
+body.premium #now{
+  color:#f2f2f2;
+}
+
+@keyframes rainbowMove {
+  0%   { background-position: 0% 50%; }
+  50%  { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+@keyframes rainbowGradient {
+  0%   { background-position: 0% 50%; }
+  50%  { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+.rainbow-gradient {
+  background: linear-gradient(
+    90deg,
+    #ff004c,
+    #ff7a00,
+    #ffee00,
+    #00ff88,
+    #00c3ff,
+    #7a00ff,
+    #ff004c
+  );
+
+  background-size: 300% 300%;
+  animation: rainbowGradient 6s ease infinite;
+}
+
+body.premium {
+  background: linear-gradient(135deg, #1a1a1a, #000000);
+  color: gold;
+}
+
+body.premium .card {
+  border: 2px solid gold;
+  box-shadow: 0 0 20px rgba(255, 215, 0, 0.4);
+  transform: scale(1.02);
+}
+
+body.premium .live {
+  background: gold;
+  color: black;
+  font-weight: bold;
+  border-radius: 6px;
+}
+
+body.premium #player {
+  filter: drop-shadow(0 0 10px gold);
+}
+
+body.premium button {
+  background: gold;
+  color: black;
+  border: none;
+  box-shadow: 0 0 10px gold;
+}
+
+body.premium {
+  background: linear-gradient(135deg, #000, #111, #000);
+  background-size: 400% 400%;
+  animation: premiumBG 12s ease infinite;
+}
+
+@keyframes premiumBG {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+
+
+/* ================= LIGHT MODE ================= */
+
+body.light{
+  background:#f5f5f5;
+  color:#111;
+}
+
+body.light .card{
+  background:rgba(255,255,255,.8);
+  color:#111;
+}
+
+body.light .controls,
+body.light .bottom-bar{
+  background:rgba(255,255,255,.7);
+  border-color:rgba(0,0,0,.08);
+}
+
+/* ================= LOCK SCREEN ================= */
+
+#lockScreen{
+  position:fixed;
+  inset:0;
+  display:none;
+
+  justify-content:center;
+  align-items:center;
+
+  background:rgba(0,0,0,.6);
+  backdrop-filter:blur(15px);
+
+  z-index:9999;
+}
+
+#lockBox{
+  width:260px;
+
+  padding:20px;
+
+  border-radius:14px;
+
+  background:rgba(255,255,255,.08);
+  border:1px solid rgba(255,255,255,.2);
+
+  text-align:center;
+}
+
+#pinInput{
+  width:100%;
+  padding:10px;
+
+  margin-top:10px;
+
+  border-radius:10px;
+
+  border:1px solid rgba(255,255,255,.2);
+
+  background:rgba(255,255,255,.05);
+  color:white;
+
+  outline:none;
+}
+
+/* ================= BIOMETRIC SCAN ================= */
+
+#biometric-container{
+  position:relative;
+  width:220px;
+  height:220px;
+  margin:20px auto;
+
+  border-radius:14px;
+  background:rgba(255,255,255,0.05);
+
+  backdrop-filter:blur(10px);
+  overflow:hidden;
+
+  border:1px solid rgba(255,255,255,0.08);
+}
+
+/* glowing scan line */
+.scan-line{
+  position:absolute;
+  width:100%;
+  height:3px;
+
+  background:linear-gradient(
+    90deg,
+    transparent,
+    aqua,
+    transparent
+  );
+
+  animation:scanMove 1.4s ease-in-out infinite;
+}
+
+/* animation movement */
+@keyframes scanMove{
+  0%{
+    top:-10px;
+    opacity:0;
+  }
+  30%{
+    opacity:1;
+  }
+  50%{
+    top:50%;
+  }
+  100%{
+    top:100%;
+    opacity:0;
+  }
+}
+
+body.light h2,
+body.light .tag,
+body.light #now,
+body.light button {
+  color:#222 !important;
+}
+
+body.light .tag {
+  color:#555 !important;
+}
+
+body.light button {
+  background:rgba(0,0,0,0.05);
+  border-color:rgba(0,0,0,0.15);
+}
+
+body.light button:hover {
+  background:rgba(0,0,0,0.12);
+}
+
+#eq {
+  width:40px;
+  display:flex;
+  gap:4px;
+  align-items:flex-end;
+  height:20px;
+}
+
+/* bars are OFF by default */
+#eq .bar {
+  width:3px;
+  height:4px;
+  background:aqua;
+  border-radius:2px;
+}
+
+/* bars bounce ONLY when this class is added */
+.playing .bar {
+  animation: bounce 0.6s infinite ease-in-out;
+}
+
+@keyframes bounce {
+  0%   { height:4px; }
+  50%  { height:18px; }
+  100% { height:4px; }
+}
+
+#eq .bar:nth-child(1) { animation-delay:0s; }
+#eq .bar:nth-child(2) { animation-delay:0.15s; }
+#eq .bar:nth-child(3) { animation-delay:0.3s; }
+#eq .bar:nth-child(4) { animation-delay:0.45s; }
+
+#miniImg {
+  width: 38px;
+  height: 38px;
+  border-radius: 6px;
+  object-fit: cover;
+  margin-right: 10px;
+}
+
+.bottom-bar button {
+  margin-left: 8px;
+}
+
+
+</style>
+</head>
+
+<body>
+
+<h1>VeraLevel</h1>
+<p id="p">Vera Level dhaan...</p>
+
+<div class="controls">
+
+  <div class="button-row">
+    <button onclick="load()">Radios</button>
+    <button onclick="loadTamilPodcasts()">Podcasts</button>
+    <button class="rainbow-btn" onclick="openPremium()">
+    Premium Mode
+    </button>
+    <button onclick="toggleLight()">Light</button>
+  </div>
+
+  <input id="search" placeholder="Search Tamil radios...">
+
+</div>
+
+<div id="podcasts"></div>
+
+<div class="bottom-bar">
+<img id="miniImg" src="" alt="" />
+  <div id="now">No station playing</div>
+
+    <div id="eq">
+    <div class="bar"></div>
+    <div class="bar"></div>
+    <div class="bar"></div>
+    <div class="bar"></div>
+  </div>
+
+  <button onclick="togglePlay()">Play/Pause</button>
+  <button onclick="window.location.reload();">Refresh</button>
+</div>
+
+<!-- LOCK SCREEN -->
+<div id="lockScreen">
+  <div id="lockBox">
+    <h3>Premium Access</h3>
+    <input id="pinInput" type="password" placeholder="Enter PIN">
+    <button onclick="checkPremium()">Unlock</button>
+    <div id="biometric-container">
+    <div class="scan-line"></div>
+    </div>
+  </div>
+</div>
+
+<audio id="player"></audio>
+
+<script>
+
+const allowedStations = 
+[
+    "80's Tamil Hits"
+]
+
+let premiumMode = false;
+
+/* OPEN PREMIUM */
+function openPremium(){
+  document.getElementById("lockScreen").style.display = "flex";
+}
+
+/* SHAKE EFFECT */
+function shake(){
+  const box = document.getElementById("lockBox");
+  box.style.transform = "translateX(-6px)";
+  setTimeout(()=> box.style.transform = "translateX(6px)",100);
+  setTimeout(()=> box.style.transform = "translateX(0)",200);
+}
+
+/* BIOMETRIC ANIMATION */
+function runBiometric(){
+  const bio = document.getElementById("biometric-container");
+  bio.style.display = "block";
+
+  setTimeout(()=>{
+    bio.style.opacity = "0";
+    setTimeout(()=>{
+      bio.style.display = "none";
+      bio.style.opacity = "1";
+      activatePremium();
+    },500);
+  },2000);
+}
+
+/* ACTIVATE PREMIUM MODE */
+function activatePremium(){
+  premiumMode = true;
+  document.body.classList.add("premium");
+  document.getElementById("lockScreen").style.display = "none";
+}
+
+/* CHECK PIN */
+function checkPremium(){
+  const val = document.getElementById("pinInput").value;
+  if(val === "2026"){
+    runBiometric();
+  } else {
+    shake();
+  }
+}
+
+/* LIGHT MODE */
+function toggleLight(){
+  document.body.classList.toggle("light");
+}
+
+let allStations = [];
+
+/* LOAD RADIO */
+async function load() {
+  const res = await fetch("https://de1.api.radio-browser.info/json/stations/bylanguage/tamil");
+  const data = await res.json();
+
+  const seen = new Set();
+  const clean = [];
+
+  data.forEach(s => {
+    if (!s.url_resolved) return;
+    if (seen.has(s.url_resolved)) return;
+    seen.add(s.url_resolved);
+
+    clean.push({
+      name: s.name,
+      url: s.url_resolved,
+      img: s.favicon && s.favicon.length > 5
+        ? s.favicon
+        : "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRESdhxZmXcbIbGyogAFpUuIGaO5cPDlvPvbQ&s",
+      tags: s.tags || "Tamil Radio",
+      type: "radio"
+    });
+  });
+
+  // FIXED FILTER
+  const filtered = clean.filter(station =>
+    allowedStations.includes(station.name)
+  );
+
+  allStations = filtered;
+  render(filtered);
+}
+
+
+/* LOAD PODCASTS */
+async function load() {
+  const res = await fetch("https://de1.api.radio-browser.info/json/stations/bylanguage/tamil");
+  const data = await res.json();
+
+  const seen = new Set();
+  const clean = [];
+
+  data.forEach(s => {
+    if (!s.url_resolved) return;
+    if (seen.has(s.url_resolved)) return;
+    seen.add(s.url_resolved);
+
+    clean.push({
+      name: s.name,
+      url: s.url_resolved,
+      img: s.favicon && s.favicon.length > 5
+        ? s.favicon
+        : "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRESdhxZmXcbIbGyogAFpUuIGaO5cPDlvPvbQ&s",
+      tags: s.tags || "Tamil Radio",
+      type: "radio"
+    });
+  });
+
+}
+
+function render(list) {
+  const box = document.getElementById("podcasts");
+  box.innerHTML = "";
+
+  list.forEach(s => {
+    const card = document.createElement("div");
+    card.className = "card";
+
+    // placeholder until validated
+    let finalImg = "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRESdhxZmXcbIbGyogAFpUuIGaO5cPDlvPvbQ&s";
+
+    validateImage(s.img, finalImg, (goodImg) => {
+      card.querySelector("img").src = goodImg;
+    });
+
+    card.innerHTML = `
+      <div class="img-wrap">
+        <img src="${finalImg}">
+      </div>
+      <h2>${s.name}</h2>
+      <div class="tag">${s.tags}</div>
+      <div class="live">LIVE</div>
+      <button onclick="play('${s.url}', '${s.name.replace(/'/g, "\\'")}', '${s.img}', '${s.type}')">Play</button>
+    `;
+
+    box.appendChild(card);
+  });
+}
+
+
+/* PLAY (radio + podcast) */
+function play(url, name, img, type) {
+  const audio = document.getElementById("player");
+
+  // ⭐ PODCAST DETECTION
+  if (type === "podcast") {
+    loadPodcastEpisodes(url, name, img);
+    return;
+  }
+
+  // ⭐ RADIO STREAM
+  audio.src = url;
+  audio.play();
+
+  document.getElementById("now").innerText = name;
+  document.getElementById("miniImg").src = img;
+  document.getElementById("eq").classList.add("playing");
+}
+
+/* LOAD PODCAST EPISODES */
+async function loadPodcastEpisodes(feedUrl, name, img) {
+  const api = "https://api.rss2json.com/v1/api.json?rss_url=" + encodeURIComponent(feedUrl);
+  const proxy = "https://api.allorigins.win/raw?url=" + encodeURIComponent(api);
+
+  const res = await fetch(proxy);
+  const data = await res.json();
+
+  if (!data.items || data.items.length === 0) {
+    alert("No episodes found.");
+    return;
+  }
+
+  const episode = data.items[0];
+  const mp3 = episode.enclosure.link;
+
+  play(mp3, name + " (Episode 1)", img, "radio");
+}
+
+function togglePlay() {
+  const audio = document.getElementById("player");
+  const eq = document.getElementById("eq");
+
+  if (audio.paused) {
+    audio.play();
+    eq.classList.add("playing");
+  } else {
+    audio.pause();
+    eq.classList.remove("playing");
+  }
+
+  if (!audio.paused) {
+  localStorage.setItem("lastTime", audio.currentTime);
+}
+
+}
+
+const audio = document.getElementById("player");
+
+audio.addEventListener("timeupdate", () => {
+  localStorage.setItem("lastTime", audio.currentTime);
+  localStorage.setItem("lastURL", audio.src);
+  localStorage.setItem("lastName", document.getElementById("now").innerText);
+  localStorage.setItem("lastImg", document.getElementById("miniImg").src);
+});
+
+window.addEventListener("load", () => {
+  const lastURL = localStorage.getItem("lastURL");
+  const lastTime = localStorage.getItem("lastTime");
+  const lastName = localStorage.getItem("lastName");
+  const lastImg = localStorage.getItem("lastImg");
+
+  if (lastURL) {
+    audio.src = lastURL;
+    audio.currentTime = lastTime;
+
+    document.getElementById("now").innerText = lastName;
+    document.getElementById("miniImg").src = lastImg;
+  }
+});
+
+function validateImage(url, fallback, callback) {
+  const img = new Image();
+  img.onload = () => callback(url);      // valid image
+  img.onerror = () => callback(fallback); // broken image
+  img.src = url;
+}
+
+document.getElementById("search").addEventListener("input", function () {
+  const q = this.value.toLowerCase();
+
+  const results = allStations.filter(s => {
+    const name = s.name?.toLowerCase() || "";
+    const tags = Array.isArray(s.tags)
+      ? s.tags.join(" ").toLowerCase()
+      : (s.tags?.toLowerCase() || "");
+
+    return name.includes(q) || tags.includes(q);
+  });
+
+  render(results);
+});
+
+window.addEventListener("load", () => {
+  load();   // load stations first
+  setupSearch(); // activate search AFTER stations load
+});
+
+function setupSearch() {
+  const search = document.getElementById("search");
+  if (!search) return; // search bar not found
+
+  search.addEventListener("input", function () {
+    const q = this.value.toLowerCase().trim();
+
+    // If empty → show all
+    if (q === "") {
+      render(allStations);
+      return;
+    }
+
+    const results = allStations.filter(s => {
+      const name = (s.name || "").toLowerCase();
+      const tags = Array.isArray(s.tags)
+        ? s.tags.join(" ").toLowerCase()
+        : (s.tags || "").toLowerCase();
+
+      return name.includes(q) || tags.includes(q);
+    });
+
+    render(results);
+  });
+}
+
+
+load();
+
+</script>
+</body>
+</html>
