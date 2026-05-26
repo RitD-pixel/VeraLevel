@@ -574,11 +574,6 @@ body.light button:hover {
 
 <script>
 
-const allowedStations = 
-[
-    "80's Tamil Hits"
-]
-
 let premiumMode = false;
 
 /* OPEN PREMIUM */
@@ -633,7 +628,7 @@ function toggleLight(){
 
 let allStations = [];
 
-/* LOAD RADIO */
+/* LOAD RADIOS - ALL FROM API (NO FILTERING) */
 async function load() {
   const res = await fetch("https://de1.api.radio-browser.info/json/stations/bylanguage/tamil");
   const data = await res.json();
@@ -657,18 +652,13 @@ async function load() {
     });
   });
 
-  // FIXED FILTER
-  const filtered = clean.filter(station =>
-    allowedStations.includes(station.name)
-  );
-
-  allStations = filtered;
-  render(filtered);
+  // Show all radios - no filtering
+  allStations = clean;
+  render(clean);
 }
 
-
 /* LOAD PODCASTS */
-async function load() {
+async function loadTamilPodcasts() {
   const res = await fetch("https://de1.api.radio-browser.info/json/stations/bylanguage/tamil");
   const data = await res.json();
 
@@ -687,10 +677,12 @@ async function load() {
         ? s.favicon
         : "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRESdhxZmXcbIbGyogAFpUuIGaO5cPDlvPvbQ&s",
       tags: s.tags || "Tamil Radio",
-      type: "radio"
+      type: "podcast"
     });
   });
 
+  allStations = clean;
+  render(clean);
 }
 
 function render(list) {
